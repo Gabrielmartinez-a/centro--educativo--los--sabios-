@@ -1,0 +1,125 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <limits>
+
+using namespace std;
+
+class Computadora {
+private:
+    string codigo, marca;
+    int memoriaRAM;
+    bool disponible, danada;
+
+public:
+    Computadora(string codigo, string marca, int ram) {
+        this->codigo = codigo;
+        this->marca = marca;
+        setMemoriaRAM(ram);
+        disponible = true;
+        danada = false;
+    }
+
+    string getCodigo() const { return codigo; }
+    string getMarca() const { return marca; }
+    int getMemoriaRAM() const { return memoriaRAM; }
+    bool isDisponible() const { return disponible; }
+    bool isDanada() const { return danada; }
+
+    void setCodigo(string codigo) { this->codigo = codigo; }
+    void setMarca(string marca) { this->marca = marca; }
+    void setMemoriaRAM(int ram) {
+        if (ram > 0) memoriaRAM = ram;
+        else {
+            cout << "La RAM debe ser mayor que 0. Se asignan 4 GB.\n";
+            memoriaRAM = 4;
+        }
+    }
+
+    void asignar() {
+        if (danada) cout << "Error: " << codigo << " esta danada.\n";
+        else if (!disponible) cout << "Error: " << codigo << " ya esta ocupada.\n";
+        else { disponible = false; cout << codigo << " asignada.\n"; }
+    }
+
+    void liberar() {
+        if (disponible) cout << "Error: " << codigo << " ya esta disponible.\n";
+        else { disponible = true; cout << codigo << " liberada.\n"; }
+    }
+
+    void reportarDano() {
+        if (danada) cout << "Error: " << codigo << " ya esta danada.\n";
+        else { danada = true; disponible = false; cout << codigo << " reportada como danada.\n"; }
+    }
+
+    void reparar() {
+        if (!danada) cout << "Error: " << codigo << " no esta danada.\n";
+        else { danada = false; disponible = true; cout << codigo << " reparada.\n"; }
+    }
+
+    void mostrarInformacion() const {
+        string estado = danada ? "Danada" : (disponible ? "Disponible" : "Ocupada");
+        cout << codigo << " | " << marca << " | " << memoriaRAM << " GB | " << estado << "\n";
+    }
+};
+
+int pedirEntero(const string& msg) {
+    int n;
+    while (true) {
+        cout << msg;
+        if (cin >> n) {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return n;
+        }
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Dato invalido.\n";
+    }
+}
+
+int main() {
+    vector<Computadora> pcs;
+    int total = 0;
+
+    while (total < 3) total = pedirEntero("Cantidad de PCs (minimo 3): ");
+
+    for (int i = 0; i < total; i++) {
+        string cod, marca;
+        int ram = 0;
+        cout << "\nPC #" << i + 1 << "\nCodigo: ";
+        getline(cin, cod);
+        cout << "Marca: ";
+        getline(cin, marca);
+        while (ram <= 0) ram = pedirEntero("RAM (GB > 0): ");
+        pcs.push_back(Computadora(cod, marca, ram));
+    }
+
+    int op = 0;
+    do {
+        cout << "\n1.Asignar 2.Liberar 3.Danar 4.Reparar 5.RAM 6.Ver todas 7.Salir\nOpcion: ";
+        op = pedirEntero("");
+
+        if (op >= 1 && op <= 5) {
+            for (size_t i = 0; i < pcs.size(); i++)
+                cout << i + 1 << ". " << pcs[i].getCodigo() << "\n";
+
+            int idx = pedirEntero("Elige PC: ") - 1;
+            if (idx < 0 || static_cast<size_t>(idx) >= pcs.size()) {
+                cout << "PC no valida.\n";
+                continue;
+            }
+
+            if (op == 1) pcs[idx].asignar();
+            else if (op == 2) pcs[idx].liberar();
+            else if (op == 3) pcs[idx].reportarDano();
+            else if (op == 4) pcs[idx].reparar();
+            else if (op == 5) pcs[idx].setMemoriaRAM(pedirEntero("Nueva RAM: "));
+        } else if (op == 6) {
+            for (size_t i = 0; i < pcs.size(); i++) pcs[i].mostrarInformacion();
+        } else if (op != 7) {
+            cout << "Opcion no valida.\n";
+        }
+    } while (op != 7);
+
+    return 0;
+}
